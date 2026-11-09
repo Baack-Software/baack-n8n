@@ -1,0 +1,158 @@
+# n8n nodes for Baack
+
+[n8n](https://n8n.io) community nodes for [Baack](https://www.baack.co): automate tasks and projects, the CRM (leads,
+deals, contacts, companies and invoices), content entities and community posts, and start workflows when Baack
+records change.
+
+- **Baack**: an action node with 12 resources and over 50 operations, usable as an AI agent tool.
+- **Baack Trigger**: starts a workflow from Baack webhooks, subscribing and unsubscribing itself.
+
+The nodes follow the same rules as the official TypeScript packages (`@baack-software/baack-ts-client`,
+`baack-ts-tasks`, `baack-ts-crm` and `baack-ts-communities`), reimplemented on n8n's HTTP helpers because n8n
+community nodes may not have runtime dependencies.
+
+## Install
+
+In n8n: **Settings > Community Nodes > Install**, and enter `@baack-software/n8n-nodes-baack`.
+
+## Credentials
+
+### Baack API
+
+Create an API client and its bearer token in Baack under **Developers > API clients**
+([Getting started with Baack APIs](https://www.baack.co/docs/guides/getting-started)), and give the client only the
+permissions your workflows need (for example `WORK_*` for tasks, `CRM_*` for leads and deals, `CONTENT_*` for
+entities). Records you create are owned by the API client's company unless a node names another.
+
+| Field                   |                                                       |
+| ----------------------- | ----------------------------------------------------- |
+| API Client Bearer Token | Sent as `Authorization: Bearer …`.                    |
+| API URL                 | `https://api.baack.co`, or a local or staging server. |
+
+The credential test reads `/n/v1/clientcontext` and fails if Baack didn't accept the token.
+
+### Baack Webhook Subscription API
+
+Only for the trigger's **Use an Existing Subscription** mode: the secret of a subscription you made in Baack (and
+its bearer token, if it uses Bearer authentication).
+
+## The Baack node
+
+| Resource       | Operations                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Task           | Create, Get, Get Many (filter by status, priority, assignee, project, open only, or related content entity), Update, Delete, Add Comment, Get Activity |
+| Project        | Create, Get, Get Many, Update, Delete                                                                                                                  |
+| Lead           | Create, Get, Get Many, Update, Delete, Convert to Deal                                                                                                 |
+| Deal           | Create, Get, Get Many, Update, Delete, Set Outcome (won, lost, reopened)                                                                               |
+| Contact        | Create (identity, person, name, email, telephone), Get, Get Many, Update, Delete                                                                       |
+| Company        | Create, Get, Get Many, Update                                                                                                                          |
+| Invoice        | Create, Get, Get Many, Update, Delete, Add Line, Record Payment                                                                                        |
+| Content Entity | Get (by path or URN, language and variant), Get Many, Create, Publish, Delete, Set Item                                                                |
+| Message Thread | Get (with a page of posts)                                                                                                                             |
+| Thread Post    | Create, Get, Update, Delete                                                                                                                            |
+| Workflow       | Get (with its stages), Get Many: task workflows and sales pipelines                                                                                    |
+| Search         | Search any of a company's records by kind, optionally only those related to content entities                                                           |
+
+**Owner Company** defaults to the API client's company. Pick another from the list, or give its URN.
+
+### How it behaves
+
+- **Updates keep what you don't change.** Baack stores a record as an update sends it and clears what's left out, so
+  every update reads the record, applies your changes and sends it whole, as the official packages do. Task relations
+  (blockers, associations) are added and removed against the lists as they are when the update is sent. Baack doesn't
+  check versions on write yet, so a change saved by someone else between the read and the write can be lost.
+- **Searches are asynchronous.** Get Many runs a Baack search, waits for its full result, follows its pages and then
+  reads each record, four at a time (the API allows 10 requests a second). For a large company, set a limit.
+- **Retries.** A rate-limited request (429) is sent again after `Retry-After`. Reads are also retried after a server
+  error, timeout or network failure. Other writes are never retried, as Baack may have acted on them. Use n8n's
+  **Retry On Fail** setting for more.
+- **Dates** are sent as Baack takes them: UTC with no zone. A date with a zone is converted; one without (as n8n's date
+  picker gives it) is read in the workflow's time zone. Dates Baack returns are UTC.
+- **Money** is entered in major units (pounds, not pence) and sent in minor units, using the currency's decimal
+  places (two for GBP, none for JPY).
+- **Errors** carry Baack's `apiCode`, `detail` and refused form fields. Baack also answers 404 when the API client lacks
+  a permission, so a 404 may mean "not allowed".
+
+### Notes per resource
+
+- **Task:** **Act As Identity** attributes a change in the activity log (`identityForLogs`). It doesn't assign the task.
+- **Lead > Convert to Deal** does what the CRM does. It creates an open deal carrying the lead's contact, company,
+  target value and assignee, with the lead as its source and at the stage you choose. It then marks the lead
+  qualified and converted. If the lead has no company, **Company Name** creates one and links it to both.
+- **Deal > Set Outcome:** won or lost stamps the close date now. Reopening clears the close date and the lost reason.
+- **Contact:** the identity's label is the person's initials. A label isn't stored securely, so the name goes in the
+  person's name record. If any part of a new contact is refused (an invalid email, say), the identity is deleted
+  again so nothing half-made is left.
+- **Invoice:** Baack doesn't total an invoice's lines or payments, so set Subtotal, Tax and Total yourself. **Add
+  Line** prices a line as the CRM does: quantity times unit price, less the discount, then tax on the net at the tax
+  rate you give.
+- **Content Entity > Get** returns, by default, the content as values by item name, each a list in sort order
+  (`content.title[0]`). Turn **Simplify** off for the raw entity. Baack may answer with another language version, so
+  check the `language` and `urn` it returns. An API token always reads the published version, even when **Latest
+  Draft** is asked for.
+- **Content Entity > Set Item** finds an item by type, name and sort order, creates it if it's missing and changes
+  it if it differs. On a published entity, a new item is live at once, while a changed item is saved as a draft until
+  the entity is published.
+- **Message Thread:** there's no Create yet. Baack currently loses a new thread's group, so it can't be used.
+
+## The Baack Trigger
+
+Choose what to watch (tasks, entities, identities, items and so on) and which changes (created, updated, deleted).
+Each delivery starts the workflow with:
+
+```json
+{
+	"event": "UPDATE",
+	"subject": "TASK",
+	"urn": "…",
+	"owner": "…",
+	"timestamp": "2026-11-09T14:02:00",
+	"triggerUrn": "…",
+	"subscriptionUrn": "…",
+	"idempotencyKey": "…",
+	"attempt": 0,
+	"record": { "…": "the task as it is now" }
+}
+```
+
+Deliveries carry only the changed record's URN, so **Read Changed Record** (on by default) reads it with the Baack
+API credential. If it can't be read, `record` is null and `recordError` says why. The trigger doesn't fail the
+delivery, because Baack ends a subscription whose delivery fails for good.
+
+### Subscription modes
+
+- **Create It Automatically** (default). On activation, the trigger subscribes once per kind of record you watch,
+  each with its own random secret and HMAC-SHA256 signatures, for 89 days (Baack allows up to 90). It renews a
+  subscription with less than 30 days left whenever the workflow is activated or a delivery arrives, and it
+  unsubscribes on deactivation. Only clients scoped to `webhook.baack.co` can subscribe: set **Options > Webhook API
+  Client URN**, or use a credential whose own client has that scope.
+- **Use an Existing Subscription.** Make the subscription in Baack, point it at the trigger's production URL, and put
+  its secret in a Baack Webhook Subscription API credential. Renewing it is up to you.
+
+Every delivery's signature is checked: an HMAC-SHA256 of the body, `Last-Modified` and `Idempotency-Key`. A delivery
+that fails the check is answered 401 and starts nothing. Retries of one delivery share its `idempotencyKey`, so
+deduplicate on it if a step must run only once.
+
+### Limits
+
+- **CRM changes can't trigger workflows yet.** Baack's webhook subjects don't include leads, deals or invoices. Use a
+  Schedule Trigger with Get Many instead.
+- **A workflow left active with no deliveries for about 60 days** is only renewed when n8n restarts or the workflow is
+  reactivated. Watch **Webhook Subscription** as well to learn when a subscription is cancelled or expires.
+- **The token that may create subscriptions isn't documented yet.** If **Create It Automatically** is refused, use an
+  existing subscription.
+
+## Development
+
+```sh
+npm install
+npm run dev      # n8n with these nodes, rebuilt on change
+npm run lint     # n8n's community node rules
+npm test         # builds, then runs the tests in test/
+```
+
+The tests run against fake Baack and n8n contexts. They cover webhook signatures (cross-checked with the official
+client's `verifyWebhook`), retries, search polling, the subscription lifecycle and each resource's requests.
+
+Releases are published to npm with provenance by `.github/workflows/publish.yml` when a version tag is pushed
+(`npm run release`).

@@ -1,0 +1,18 @@
+{
+	"node": "@baack-software/n8n-nodes-baack.baack",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Sales", "Productivity", "Marketing & Content"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/Baack-Software/baack-n8n?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/Baack-Software/baack-n8n?tab=readme-ov-file"
+			}
+		]
+	}
+}

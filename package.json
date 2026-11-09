@@ -1,0 +1,64 @@
+{
+	"name": "@baack-software/n8n-nodes-baack",
+	"version": "0.1.0",
+	"description": "n8n nodes for Baack: tasks, projects, CRM (leads, deals, contacts, companies, invoices), content entities, community posts, and a webhook trigger.",
+	"license": "MIT",
+	"homepage": "https://github.com/Baack-Software/baack-n8n#readme",
+	"keywords": [
+		"n8n-community-node-package",
+		"baack",
+		"cms",
+		"headless-cms",
+		"crm",
+		"tasks",
+		"project-management"
+	],
+	"author": {
+		"name": "Baack Software",
+		"email": "support@baack.co"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Baack-Software/baack-n8n.git"
+	},
+	"engines": {
+		"node": ">=20.15"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"typecheck": "tsc --noEmit",
+		"test": "npm run build && node --test \"test/*.test.js\"",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/BaackApi.credentials.js",
+			"dist/credentials/BaackWebhookApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Baack/Baack.node.js",
+			"dist/nodes/BaackTrigger/BaackTrigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@baack-software/baack-ts-client": "^0.0.13",
+		"@n8n/node-cli": "^0.55.6",
+		"eslint": "9.32.0",
+		"prettier": "3.6.2",
+		"release-it": "^21.1.0",
+		"typescript": "5.9.2"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}

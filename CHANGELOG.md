@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+- **Baack** node: tasks (with comments and activity), projects, leads (with conversion to a deal), deals (with
+  outcomes), contacts, companies, invoices (with lines and payments), content entities (get, create, publish, set an
+  item), message threads and posts, workflows and search.
+- **Baack Trigger**: starts workflows from Baack webhooks, verifying each delivery's signature. It subscribes, renews
+  and unsubscribes itself, or uses a subscription made in Baack.
+- **Baack API** and **Baack Webhook Subscription API** credentials.
