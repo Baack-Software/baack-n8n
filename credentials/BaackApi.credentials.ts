@@ -33,6 +33,24 @@ export class BaackApi implements ICredentialType {
 			default: 'https://api.baack.co',
 			description: 'The Baack API to connect to. Change it only for a local or staging server.',
 		},
+		{
+			displayName: 'Webhook Subscription Secret',
+			name: 'webhookSecret',
+			type: 'string',
+			typeOptions: { password: true },
+			default: '',
+			description:
+				'Only for the Baack Trigger\'s "Use an Existing Subscription" mode: the secret the subscription was made with. Every delivery\'s signature is checked against it.',
+		},
+		{
+			displayName: 'Webhook Bearer Token',
+			name: 'webhookBearerToken',
+			type: 'string',
+			typeOptions: { password: true },
+			default: '',
+			description:
+				"Only for a subscription with Bearer authentication: the webhook API client's bearer token, required in each delivery's Authorization header. Leave empty for HMAC-SHA256 (signature only).",
+		},
 	];
 
 	authenticate: IAuthenticateGeneric = {

@@ -42,8 +42,7 @@
 		"n8nNodesApiVersion": 1,
 		"strict": true,
 		"credentials": [
-			"dist/credentials/BaackApi.credentials.js",
-			"dist/credentials/BaackWebhookApi.credentials.js"
+			"dist/credentials/BaackApi.credentials.js"
 		],
 		"nodes": [
 			"dist/nodes/Baack/Baack.node.js",
@@ -51,12 +50,12 @@
 		]
 	},
 	"devDependencies": {
-		"@baack-software/baack-ts-client": "^0.0.13",
-		"@n8n/node-cli": "^0.55.6",
-		"eslint": "9.32.0",
-		"prettier": "3.6.2",
-		"release-it": "^21.1.0",
-		"typescript": "5.9.2"
+		"@baack-software/baack-ts-client": "^0.0.18",
+		"@n8n/node-cli": "^1.4.4",
+		"eslint": "^9.39.5",
+		"prettier": "^3.10.2",
+		"release-it": "^21.2.0",
+		"typescript": "^5.9.3"
 	},
 	"peerDependencies": {
 		"n8n-workflow": "*"

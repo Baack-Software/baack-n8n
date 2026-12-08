@@ -5,11 +5,8 @@ import type {
 } from '@baack-software/baack-ts-client';
 import { randomBytes } from 'crypto';
 import type {
-	ICredentialsDecrypted,
-	ICredentialTestFunctions,
 	IDataObject,
 	IHookFunctions,
-	INodeCredentialTestResult,
 	INodeType,
 	INodeTypeDescription,
 	IWebhookFunctions,
@@ -111,15 +108,7 @@ export class BaackTrigger implements INodeType {
 		defaults: { name: 'Baack Trigger' },
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
-		credentials: [
-			{ name: 'baackApi', required: true },
-			{
-				name: 'baackWebhookApi',
-				required: true,
-				testedBy: 'baackWebhookSecretTest',
-				displayOptions: { show: { subscription: ['existing'] } },
-			},
-		],
+		credentials: [{ name: 'baackApi', required: true }],
 		webhooks: [
 			{ name: 'default', httpMethod: 'POST', responseMode: 'onReceived', path: 'webhook' },
 		],
@@ -139,7 +128,7 @@ export class BaackTrigger implements INodeType {
 						name: 'Use an Existing Subscription',
 						value: 'existing',
 						description:
-							"Point a subscription made in Baack at this node's production URL, and give its secret in the credential",
+							"Point a subscription made in Baack at this node's production URL, and give its secret in the credential's Webhook Subscription Secret",
 					},
 				],
 				default: 'automatic',
@@ -212,20 +201,6 @@ export class BaackTrigger implements INodeType {
 				],
 			},
 		],
-	};
-
-	methods = {
-		credentialTest: {
-			async baackWebhookSecretTest(
-				this: ICredentialTestFunctions,
-				credential: ICredentialsDecrypted,
-			): Promise<INodeCredentialTestResult> {
-				const secret = credential.data?.secret;
-				return typeof secret === 'string' && secret.trim()
-					? { status: 'OK', message: 'Deliveries will be checked against this secret' }
-					: { status: 'Error', message: "Enter the subscription's secret" };
-			},
-		},
 	};
 
 	webhookMethods = {
@@ -358,16 +333,20 @@ export class BaackTrigger implements INodeType {
 		let subscription: StoredSubscription | undefined;
 		let check: DeliveryCheck;
 		if (existing) {
-			const credential = await this.getCredentials<{ secret: string; bearerToken?: string }>(
-				'baackWebhookApi',
-			);
-			const bearer = credential.bearerToken?.trim();
-			check = checkDelivery({
-				body,
-				headers,
-				secret: credential.secret,
-				...(bearer ? { bearer } : {}),
-			});
+			const credential = await this.getCredentials<{
+				webhookSecret?: string;
+				webhookBearerToken?: string;
+			}>('baackApi');
+			const secret = credential.webhookSecret?.trim();
+			const bearer = credential.webhookBearerToken?.trim();
+			check = secret
+				? checkDelivery({ body, headers, secret, ...(bearer ? { bearer } : {}) })
+				: {
+						ok: false,
+						reason: 'signature',
+						message:
+							'The Baack API credential has no Webhook Subscription Secret to check deliveries against',
+					};
 		} else {
 			// Which subscription it claims to be for picks the secret; the signature then proves the claim.
 			const claimed = parseDelivery(body.toString('utf8'))?.subscription?.urn ?? '';

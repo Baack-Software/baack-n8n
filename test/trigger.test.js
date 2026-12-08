@@ -290,7 +290,9 @@ test('a record that cannot be read is reported to the workflow, not answered as 
 test('an existing subscription is checked against the credential’s secret, and its record not read for a delete', async () => {
 	const { ctx, calls } = context({
 		params: { subscription: 'existing', subjects: [] },
-		credentials: { baackWebhookApi: { secret: 'hand-made', bearerToken: '' } },
+		credentials: {
+			baackApi: { token: 't', baseUrl: 'https://api.example.test', webhookSecret: 'hand-made' },
+		},
 		...delivery('DELETE', 'any-sub', 'hand-made'),
 	});
 	const [[{ json }]] = (await trigger.webhook.call(ctx)).workflowData;
@@ -299,4 +301,13 @@ test('an existing subscription is checked against the credential’s secret, and
 	assert.equal(calls.length, 0);
 	assert.equal(await hooks.create.call(ctx), true);
 	assert.equal(await hooks.checkExists.call(ctx), true);
+});
+
+test('an existing subscription without a secret in the credential is refused with 401', async () => {
+	const { ctx, response } = context({
+		params: { subscription: 'existing', subjects: [] },
+		...delivery('UPDATE', 'any-sub', 'hand-made'),
+	});
+	assert.deepEqual(await trigger.webhook.call(ctx), { noWebhookResponse: true });
+	assert.equal(response.statusCode, 401);
 });

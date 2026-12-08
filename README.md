@@ -24,17 +24,15 @@ Create an API client and its bearer token in Baack under **Developers > API clie
 permissions your workflows need (for example `WORK_*` for tasks, `CRM_*` for leads and deals, `CONTENT_*` for
 entities). Records you create are owned by the API client's company unless a node names another.
 
-| Field                   |                                                       |
-| ----------------------- | ----------------------------------------------------- |
-| API Client Bearer Token | Sent as `Authorization: Bearer …`.                    |
-| API URL                 | `https://api.baack.co`, or a local or staging server. |
+| Field                       |                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| API Client Bearer Token     | Sent as `Authorization: Bearer …`.                                                                                        |
+| API URL                     | `https://api.baack.co`, or a local or staging server.                                                                     |
+| Webhook Subscription Secret | Optional. Only for the trigger's **Use an Existing Subscription** mode: the secret of the subscription you made in Baack. |
+| Webhook Bearer Token        | Optional. For that subscription, if it uses Bearer authentication.                                                        |
 
-The credential test reads `/n/v1/clientcontext` and fails if Baack didn't accept the token.
-
-### Baack Webhook Subscription API
-
-Only for the trigger's **Use an Existing Subscription** mode: the secret of a subscription you made in Baack (and
-its bearer token, if it uses Bearer authentication).
+The credential test reads `/n/v1/clientcontext` and fails if Baack didn't accept the token. It doesn't check the
+webhook fields: a wrong secret shows up as deliveries refused with 401.
 
 ## The Baack node
 
@@ -127,7 +125,7 @@ delivery, because Baack ends a subscription whose delivery fails for good.
   unsubscribes on deactivation. Only clients scoped to `webhook.baack.co` can subscribe: set **Options > Webhook API
   Client URN**, or use a credential whose own client has that scope.
 - **Use an Existing Subscription.** Make the subscription in Baack, point it at the trigger's production URL, and put
-  its secret in a Baack Webhook Subscription API credential. Renewing it is up to you.
+  its secret in the Baack API credential's **Webhook Subscription Secret**. Renewing it is up to you.
 
 Every delivery's signature is checked: an HMAC-SHA256 of the body, `Last-Modified` and `Idempotency-Key`. A delivery
 that fails the check is answered 401 and starts nothing. Retries of one delivery share its `idempotencyKey`, so
@@ -150,6 +148,54 @@ npm run dev      # n8n with these nodes, rebuilt on change
 npm run lint     # n8n's community node rules
 npm test         # builds, then runs the tests in test/
 ```
+
+### Running the nodes locally
+
+`npm run dev` runs `n8n-node dev`. That command builds the nodes, starts n8n in a container with the nodes loaded,
+and rebuilds them and reloads n8n whenever a file changes. It needs [Docker](https://docs.docker.com/get-docker/) or
+Podman. To run n8n without a container, see [Using your own n8n](#using-your-own-n8n). For more detail, see n8n's
+[Run your node locally](https://docs.n8n.io/connect/create-nodes/test-your-node/run-your-node-locally).
+
+1. Run `npm run dev` from the project root.
+2. Open <http://localhost:5678> and sign in. The first time, you create a local owner account.
+3. Open a workflow and search the nodes panel for **Baack**. Search by the node name, not the package name.
+4. Add a **Baack API** credential (see [Credentials](#credentials)). To keep test data out of production, point
+   **API URL** at a local or staging Baack server. Inside the container, `localhost` is the container itself, not
+   your machine.
+5. Press `Ctrl+C` to stop n8n.
+
+The container uses `docker.n8n.io/n8nio/n8n:latest`. To test against a particular n8n version, pin it with
+`npm run dev -- --n8n-image docker.n8n.io/n8nio/n8n:VERSION`.
+
+#### Using your own n8n
+
+Start n8n with `N8N_DEV_RELOAD=true` so it picks up rebuilds, and with `N8N_USER_FOLDER` set to a folder for it. Then
+point the dev command at that folder. The nodes are linked into its `.n8n/custom`:
+
+```sh
+N8N_DEV_RELOAD=true N8N_USER_FOLDER=~/.n8n-dev n8n start
+npm run dev -- --external-n8n --custom-user-folder ~/.n8n-dev    # in a second terminal
+```
+
+Recent npm versions (npm 12, for one) block install scripts by default, so a plain `npx n8n` crashes with "SQLite package has not
+been found installed". Install n8n in a folder of its own and allow its native modules to build:
+
+```sh
+mkdir ~/n8n-runtime && cd ~/n8n-runtime && npm init -y && npm install n8n
+npm install-scripts approve sqlite3 isolated-vm && npm rebuild sqlite3 isolated-vm
+```
+
+Then start it with `~/n8n-runtime/node_modules/.bin/n8n start` in place of `n8n start`. Don't add `sqlite3` to this
+package to fix it: n8n's lint rejects runtime dependencies.
+
+To debug, run the **Attach to running n8n** configuration in `.vscode/launch.json` and pick the n8n process.
+
+**Testing the trigger.** Baack has to reach n8n's webhook URL, and `localhost:5678` isn't reachable from Baack. You
+have two options. You can expose n8n through a tunnel and start your own n8n with `WEBHOOK_URL` set to the tunnel's
+public address. Or, when your Baack server also runs locally, use the default URL as it is. **Create It
+Automatically** also needs a client scoped to `webhook.baack.co` (see [Subscription modes](#subscription-modes)).
+
+### Tests
 
 The tests run against fake Baack and n8n contexts. They cover webhook signatures (cross-checked with the official
 client's `verifyWebhook`), retries, search polling, the subscription lifecycle and each resource's requests.

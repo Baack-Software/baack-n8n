@@ -7,4 +7,4 @@
   item), message threads and posts, workflows and search.
 - **Baack Trigger**: starts workflows from Baack webhooks, verifying each delivery's signature. It subscribes, renews
   and unsubscribes itself, or uses a subscription made in Baack.
-- **Baack API** and **Baack Webhook Subscription API** credentials.
+- **Baack API** credential, which also holds the secret of a subscription made in Baack for the trigger.
