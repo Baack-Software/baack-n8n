@@ -112,7 +112,7 @@ Each resource links to its API reference.
 
 ## The Baack Trigger
 
-Choose [what to watch](https://www.baack.co/docs/reference/webhooks#subjects) (tasks, entities, identities, items and so on) and which changes (created, updated, deleted).
+Choose [what to watch](https://www.baack.co/docs/reference/webhooks#subjects) (tasks, leads, deals, invoices, entities, identities, items and so on) and which changes (created, updated, deleted).
 Each delivery starts the workflow with:
 
 ```json
@@ -151,8 +151,11 @@ deduplicate on it if a step must run only once.
 
 ### Limits
 
-- **CRM changes can't trigger workflows yet.** Baack documents [webhook subjects](https://www.baack.co/docs/reference/webhooks#subjects) for leads, deals and
-  invoices, but this trigger doesn't offer them yet. Use a Schedule Trigger with Get Many instead.
+- **CRM triggers haven't been tried against a live Baack server yet.** Leads, deals and invoices follow Baack's
+  [documented webhook subjects](https://www.baack.co/docs/reference/webhooks#subjects). If Baack refuses one, use a Schedule Trigger with Get Many
+  instead.
+- **An invoice's lines and payments are separate records.** Watch **Invoice Line** or **Invoice Payment** as well as
+  **Invoice** to start on those changes.
 - **A workflow left active with no deliveries for about 60 days** is only renewed when n8n restarts or the workflow is
   reactivated. Watch **Webhook Subscription** as well to learn when a subscription is cancelled or expires.
 - **The token that may create subscriptions isn't documented yet.** If **Create It Automatically** is refused, use an

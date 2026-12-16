@@ -96,16 +96,29 @@ export function parseDelivery(text: string): WebhookDelivery | undefined {
 }
 
 /**
+ * The kinds of record a webhook can watch. Baack's webhook reference lists the CRM ones added here, but the client's
+ * types don't yet.
+ */
+export type Subject =
+	| WebhookSubject
+	| 'DEAL'
+	| 'LEAD'
+	| 'PAYMENT_INVOICE'
+	| 'PAYMENT_INVOICE_LINE'
+	| 'PAYMENT_INVOICE_REMITTANCE';
+
+/**
  * Where each kind of record a trigger can be about is read, by its subject. Bearer and OAuth tokens are left out on
  * purpose: a workflow has no business reading credentials.
  */
-export const SUBJECT_ENDPOINTS: Partial<Record<WebhookSubject, string>> = {
+export const SUBJECT_ENDPOINTS: Partial<Record<Subject, string>> = {
 	ADDRESS: Endpoint.ADDRESS,
 	API_CLIENT: Endpoint.API_CLIENT,
 	BOOLEAN_ITEM: Endpoint.BOOLEAN,
 	CLIENT_IDENTIFIER: Endpoint.CLIENT_IDENTIFIER,
 	COMPANY: Endpoint.COMPANY,
 	DATETIME_ITEM: Endpoint.DATE_TIME,
+	DEAL: Endpoint.DEAL,
 	DOUBLE_ITEM: Endpoint.DOUBLE,
 	EMAIL: Endpoint.EMAIL,
 	ENTITY: Endpoint.ENTITY,
@@ -116,12 +129,16 @@ export const SUBJECT_ENDPOINTS: Partial<Record<WebhookSubject, string>> = {
 	IMAGE_ITEM: Endpoint.IMAGE,
 	JSON_ITEM: Endpoint.JSON,
 	LATLONG_ITEM: Endpoint.LAT_LONG,
+	LEAD: Endpoint.LEAD,
 	LINK_ITEM: Endpoint.LINK,
 	LONG_ITEM: Endpoint.LONG,
 	MARKDOWN_ITEM: Endpoint.MARKDOWN,
 	MESSAGE_THREAD: Endpoint.MESSAGE_THREAD,
 	MESSAGE_THREAD_NOTIFICATION: Endpoint.MESSAGE_THREAD_NOTIFICATION,
 	MONEY_ITEM: Endpoint.MONEY,
+	PAYMENT_INVOICE: Endpoint.PAYMENT_INVOICE,
+	PAYMENT_INVOICE_LINE: Endpoint.INVOICE_LINE,
+	PAYMENT_INVOICE_REMITTANCE: Endpoint.INVOICE_REMITTANCE,
 	PERMISSION: Endpoint.PERMISSION,
 	PERSON: Endpoint.PERSON,
 	PERSON_NAME: Endpoint.PERSON_NAME,
@@ -138,7 +155,7 @@ export const SUBJECT_ENDPOINTS: Partial<Record<WebhookSubject, string>> = {
 };
 
 /** Every subject a subscription can watch, with a label, in the order the trigger lists them. */
-export const WEBHOOK_SUBJECTS: { name: string; value: WebhookSubject; description?: string }[] = [
+export const WEBHOOK_SUBJECTS: { name: string; value: Subject; description?: string }[] = [
 	{ name: 'Address', value: 'ADDRESS' },
 	{ name: 'API Client', value: 'API_CLIENT' },
 	{ name: 'Bearer Token', value: 'BEARER_TOKEN' },
@@ -146,6 +163,7 @@ export const WEBHOOK_SUBJECTS: { name: string; value: WebhookSubject; descriptio
 	{ name: 'Client Identifier', value: 'CLIENT_IDENTIFIER' },
 	{ name: 'Company', value: 'COMPANY' },
 	{ name: 'Date Time Item', value: 'DATETIME_ITEM' },
+	{ name: 'Deal', value: 'DEAL' },
 	{ name: 'Double Item', value: 'DOUBLE_ITEM' },
 	{ name: 'Email', value: 'EMAIL' },
 	{
@@ -158,8 +176,16 @@ export const WEBHOOK_SUBJECTS: { name: string; value: WebhookSubject; descriptio
 	{ name: 'Group Membership', value: 'GROUP_MEMBERSHIP' },
 	{ name: 'Identity', value: 'IDENTITY', description: 'A person or contact' },
 	{ name: 'Image Item', value: 'IMAGE_ITEM' },
+	{ name: 'Invoice', value: 'PAYMENT_INVOICE' },
+	{ name: 'Invoice Line', value: 'PAYMENT_INVOICE_LINE' },
+	{
+		name: 'Invoice Payment',
+		value: 'PAYMENT_INVOICE_REMITTANCE',
+		description: 'A payment recorded against an invoice',
+	},
 	{ name: 'JSON Item', value: 'JSON_ITEM' },
 	{ name: 'Lat Long Item', value: 'LATLONG_ITEM' },
+	{ name: 'Lead', value: 'LEAD' },
 	{ name: 'Link Item', value: 'LINK_ITEM' },
 	{ name: 'Long Item', value: 'LONG_ITEM' },
 	{ name: 'Markdown Item', value: 'MARKDOWN_ITEM' },

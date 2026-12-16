@@ -211,18 +211,23 @@ test('deactivating unsubscribes only this URL’s subscriptions', async () => {
 	assert.deepEqual(Object.keys(staticData.subscriptions), ['sub-test']);
 });
 
-function delivery(event = 'UPDATE', subscription = 'sub-1', secret = 'stored-secret') {
+function delivery(
+	event = 'UPDATE',
+	subscription = 'sub-1',
+	secret = 'stored-secret',
+	subject = 'TASK',
+) {
 	const body = JSON.stringify({
 		trigger: {
 			urn: 'trig-1',
 			owner: { urn: 'co', url: '' },
 			timestamp: '2026-11-09T14:02:00',
 			event,
-			subject: 'TASK',
+			subject,
 			targetUrn: 't1',
 		},
 		subscription: { urn: subscription, url: '' },
-		v1: { urn: 't1', url: '/n/v1/task/t1' },
+		v1: { urn: 't1', url: '' },
 	});
 	const headers = {
 		'signed-headers': WEBHOOK_SIGNED_HEADERS,
@@ -250,6 +255,39 @@ test('a verified delivery starts the workflow with the changed record', async ()
 	assert.equal(json.idempotencyKey, 'trig-1');
 	assert.equal(json.record.title, 'Call back');
 });
+
+for (const [subject, path] of [
+	['LEAD', 'lead'],
+	['DEAL', 'deal'],
+	['PAYMENT_INVOICE', 'paymentinvoice'],
+	['PAYMENT_INVOICE_LINE', 'invoiceline'],
+	['PAYMENT_INVOICE_REMITTANCE', 'invoiceremittance'],
+]) {
+	test(`${subject} can be chosen, is subscribed to, and its changed record is read`, async () => {
+		for (const property of trigger.description.properties.filter((p) => p.name === 'subjects')) {
+			assert.ok(property.options.some((option) => option.value === subject));
+		}
+
+		const activation = context({
+			params: { subjects: [subject], options: { apiClient: 'given-client' } },
+			routes: {
+				'POST /n/v1/webhooksubscription/': { status: 201, body: { urn: 'sub-1' } },
+			},
+		});
+		assert.equal(await hooks.create.call(activation.ctx), true);
+		assert.equal(activation.calls[0].body.subject, subject);
+
+		const { ctx } = context({
+			params: { subjects: [subject] },
+			staticData: { subscriptions: { 'sub-1': storedSub({ subject }) } },
+			...delivery('UPDATE', 'sub-1', 'stored-secret', subject),
+			routes: { [`GET /n/v1/${path}/t1`]: { body: { urn: 't1', label: 'changed' } } },
+		});
+		const [[{ json }]] = (await trigger.webhook.call(ctx)).workflowData;
+		assert.equal(json.subject, subject);
+		assert.equal(json.record.label, 'changed');
+	});
+}
 
 test('a delivery that is not Baack’s is refused with 401 and starts nothing', async () => {
 	const { ctx, response } = context({

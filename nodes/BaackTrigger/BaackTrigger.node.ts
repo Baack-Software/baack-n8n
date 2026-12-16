@@ -1,8 +1,4 @@
-import type {
-	WebhookEvent,
-	WebhookSubject,
-	WebhookSubscription,
-} from '@baack-software/baack-ts-client';
+import type { WebhookEvent, WebhookSubscription } from '@baack-software/baack-ts-client';
 import { randomBytes } from 'crypto';
 import type {
 	IDataObject,
@@ -24,6 +20,7 @@ import {
 	parseDelivery,
 	SUBJECT_ENDPOINTS,
 	WEBHOOK_SUBJECTS,
+	type Subject,
 	type DeliveryCheck,
 	type HeaderSource,
 } from '../Baack/shared/webhook';
@@ -40,7 +37,7 @@ type Change = (typeof EVENTS)[number];
 export interface StoredSubscription {
 	secret: string;
 	destinationUrl: string;
-	subject: WebhookSubject;
+	subject: Subject;
 	event: WebhookEvent;
 	/** When it expires, as the API takes it (UTC, no zone). */
 	expires: string;
@@ -92,8 +89,8 @@ async function renew(api: BaackApi, urn: string, subscription: StoredSubscriptio
 const unsubscribe = (api: BaackApi, urn: string) =>
 	api.deleteIfExists(Endpoint.WEBHOOK_SUBSCRIPTION, urn);
 
-function chosenSubjects(context: IHookFunctions | IWebhookFunctions): WebhookSubject[] {
-	return [...new Set(context.getNodeParameter('subjects', []) as WebhookSubject[])];
+function chosenSubjects(context: IHookFunctions | IWebhookFunctions): Subject[] {
+	return [...new Set(context.getNodeParameter('subjects', []) as Subject[])];
 }
 
 export class BaackTrigger implements INodeType {
