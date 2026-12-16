@@ -7,12 +7,20 @@
 > [Notes per resource](#notes-per-resource)). Use it with test data only, and send feedback to
 > [GitHub issues](https://github.com/Baack-Software/baack-n8n/issues) or support@baack.co.
 
-[n8n](https://n8n.io) community nodes for [Baack](https://www.baack.co): automate tasks and projects, the CRM (leads,
-deals, contacts, companies and invoices), content entities and community posts, and start workflows when Baack
-records change.
+[n8n](https://n8n.io) community nodes for [Baack](https://www.baack.co), a
+[headless CMS](https://www.baack.co/blog/what-is-a-headless-cms) with a built-in CRM, tasks and communities. Use them to automate:
+
+- [Content management (CMS)](https://www.baack.co/solutions/content-management): create, fill and publish
+  [content entities](https://www.baack.co/docs/concepts/content-entities).
+- [CRM](https://www.baack.co/solutions/crm): [leads, deals, contacts, companies and invoices](https://www.baack.co/docs/concepts/customer-relationship-management).
+- [Tasks and projects](https://www.baack.co/solutions/tasks): create, update and comment on work, and follow its workflow.
+- [Communities](https://www.baack.co/solutions/communities): read message threads and write posts.
+- [Webhooks](https://www.baack.co/docs/concepts/webhooks): start workflows when Baack records change.
+
+The package has two nodes:
 
 - **Baack**: an action node with 12 resources and over 50 operations, usable as an AI agent tool.
-- **Baack Trigger**: starts a workflow from Baack webhooks, subscribing and unsubscribing itself.
+- **Baack Trigger**: starts a workflow from [Baack webhooks](https://www.baack.co/docs/reference/webhooks), subscribing and unsubscribing itself.
 
 The nodes follow the same rules as the official TypeScript packages (`@baack-software/baack-ts-client`,
 `baack-ts-tasks`, `baack-ts-crm` and `baack-ts-communities`), reimplemented on n8n's HTTP helpers because n8n
@@ -26,9 +34,9 @@ In n8n: **Settings > Community Nodes > Install**, and enter `@baack-software/n8n
 
 ### Baack API
 
-Create an API client and its bearer token in Baack under **Developers > API clients**
+Create an [API client](https://www.baack.co/docs/reference/apiclient) and its [bearer token](https://www.baack.co/docs/reference/bearertoken) in Baack under **Developers > API clients**
 ([Getting started with Baack APIs](https://www.baack.co/docs/guides/getting-started)), and give the client only the
-permissions your workflows need (for example `WORK_*` for tasks, `CRM_*` for leads and deals, `CONTENT_*` for
+[permissions](https://www.baack.co/docs/concepts/permissions) your workflows need (for example `WORK_*` for tasks, `CRM_*` for leads and deals, `CONTENT_*` for
 entities). Records you create are owned by the API client's company unless a node names another.
 
 | Field                       |                                                                                                                           |
@@ -38,25 +46,27 @@ entities). Records you create are owned by the API client's company unless a nod
 | Webhook Subscription Secret | Optional. Only for the trigger's **Use an Existing Subscription** mode: the secret of the subscription you made in Baack. |
 | Webhook Bearer Token        | Optional. For that subscription, if it uses Bearer authentication.                                                        |
 
-The credential test reads `/n/v1/clientcontext` and fails if Baack didn't accept the token. It doesn't check the
+The credential test reads [`/n/v1/clientcontext`](https://www.baack.co/docs/reference/clientcontext) and fails if Baack didn't accept the token. It doesn't check the
 webhook fields: a wrong secret shows up as deliveries refused with 401.
 
 ## The Baack node
 
-| Resource       | Operations                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Task           | Create, Get, Get Many (filter by status, priority, assignee, project, open only, or related content entity), Update, Delete, Add Comment, Get Activity |
-| Project        | Create, Get, Get Many, Update, Delete                                                                                                                  |
-| Lead           | Create, Get, Get Many, Update, Delete, Convert to Deal                                                                                                 |
-| Deal           | Create, Get, Get Many, Update, Delete, Set Outcome (won, lost, reopened)                                                                               |
-| Contact        | Create (identity, person, name, email, telephone), Get, Get Many, Update, Delete                                                                       |
-| Company        | Create, Get, Get Many, Update                                                                                                                          |
-| Invoice        | Create, Get, Get Many, Update, Delete, Add Line, Record Payment                                                                                        |
-| Content Entity | Get (by path or URN, language and variant), Get Many, Create, Publish, Delete, Set Item                                                                |
-| Message Thread | Get (with a page of posts)                                                                                                                             |
-| Thread Post    | Create, Get, Update, Delete                                                                                                                            |
-| Workflow       | Get (with its stages), Get Many: task workflows and sales pipelines                                                                                    |
-| Search         | Search any of a company's records by kind, optionally only those related to content entities                                                           |
+| Resource                                                            | Operations                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Task](https://www.baack.co/docs/reference/task)                    | Create, Get, Get Many (filter by status, priority, assignee, project, open only, or related content entity), Update, Delete, Add Comment, [Get Activity](https://www.baack.co/docs/reference/tasklogs)                                                                                                                         |
+| [Project](https://www.baack.co/docs/reference/project)              | Create, Get, Get Many, Update, Delete                                                                                                                                                                                                                                                                                          |
+| [Lead](https://www.baack.co/docs/reference/lead)                    | Create, Get, Get Many, Update, Delete, Convert to Deal                                                                                                                                                                                                                                                                         |
+| [Deal](https://www.baack.co/docs/reference/deal)                    | Create, Get, Get Many, Update, Delete, Set Outcome (won, lost, reopened)                                                                                                                                                                                                                                                       |
+| [Contact](https://www.baack.co/docs/reference/identity)             | Create ([identity](https://www.baack.co/docs/reference/identity), [person](https://www.baack.co/docs/reference/person), [name](https://www.baack.co/docs/reference/personname), [email](https://www.baack.co/docs/reference/email), [telephone](https://www.baack.co/docs/reference/telephone)), Get, Get Many, Update, Delete |
+| [Company](https://www.baack.co/docs/reference/company)              | Create, Get, Get Many, Update                                                                                                                                                                                                                                                                                                  |
+| [Invoice](https://www.baack.co/docs/reference/paymentinvoice)       | Create, Get, Get Many, Update, Delete, [Add Line](https://www.baack.co/docs/reference/paymentinvoiceline), [Record Payment](https://www.baack.co/docs/reference/paymentinvoiceremittance)                                                                                                                                      |
+| [Content Entity](https://www.baack.co/docs/reference/entity)        | Get (by path or URN, [language and variant](https://www.baack.co/docs/concepts/languages-variants)), Get Many, Create, [Publish](https://www.baack.co/docs/concepts/versions), Delete, [Set Item](https://www.baack.co/docs/reference/content-items)                                                                           |
+| [Message Thread](https://www.baack.co/docs/reference/messagethread) | Get (with a page of posts)                                                                                                                                                                                                                                                                                                     |
+| [Thread Post](https://www.baack.co/docs/reference/threadpost)       | Create, Get, Update, Delete                                                                                                                                                                                                                                                                                                    |
+| [Workflow](https://www.baack.co/docs/reference/workflow)            | Get (with its stages), Get Many: task workflows and sales pipelines                                                                                                                                                                                                                                                            |
+| [Search](https://www.baack.co/docs/reference/search)                | Search any of a company's records by kind, optionally only those related to content entities                                                                                                                                                                                                                                   |
+
+Each resource links to its API reference.
 
 **Owner Company** defaults to the API client's company. Pick another from the list, or give its URN.
 
@@ -66,7 +76,7 @@ webhook fields: a wrong secret shows up as deliveries refused with 401.
   every update reads the record, applies your changes and sends it whole, as the official packages do. Task relations
   (blockers, associations) are added and removed against the lists as they are when the update is sent. Baack doesn't
   check versions on write yet, so a change saved by someone else between the read and the write can be lost.
-- **Searches are asynchronous.** Get Many runs a Baack search, waits for its full result, follows its pages and then
+- **Searches are asynchronous.** Get Many runs a [Baack search](https://www.baack.co/docs/reference/search), waits for its full result, follows its pages and then
   reads each record, four at a time (the API allows 10 requests a second). For a large company, set a limit.
 - **Retries.** A rate-limited request (429) is sent again after `Retry-After`. Reads are also retried after a server
   error, timeout or network failure. Other writes are never retried, as Baack may have acted on them. Use n8n's
@@ -75,7 +85,7 @@ webhook fields: a wrong secret shows up as deliveries refused with 401.
   picker gives it) is read in the workflow's time zone. Dates Baack returns are UTC.
 - **Money** is entered in major units (pounds, not pence) and sent in minor units, using the currency's decimal
   places (two for GBP, none for JPY).
-- **Errors** carry Baack's `apiCode`, `detail` and refused form fields. Baack also answers 404 when the API client lacks
+- **Errors** carry [Baack's error](https://www.baack.co/docs/reference/common-types#error-title) fields: `apiCode`, `detail` and refused form fields. Baack also answers 404 when the API client lacks
   a permission, so a 404 may mean "not allowed".
 
 ### Notes per resource
@@ -93,16 +103,16 @@ webhook fields: a wrong secret shows up as deliveries refused with 401.
   rate you give.
 - **Content Entity > Get** returns, by default, the content as values by item name, each a list in sort order
   (`content.title[0]`). Turn **Simplify** off for the raw entity. Baack may answer with another language version, so
-  check the `language` and `urn` it returns. An API token always reads the published version, even when **Latest
+  check the `language` and `urn` it returns. An API token always reads the [published version](https://www.baack.co/docs/concepts/versions#drafts-and-the-live-version-heading), even when **Latest
   Draft** is asked for.
-- **Content Entity > Set Item** finds an item by type, name and sort order, creates it if it's missing and changes
+- **Content Entity > Set Item** finds an [item](https://www.baack.co/docs/concepts/content-entities#the-content-matrix-names-and-positions-heading) by type, name and sort order, creates it if it's missing and changes
   it if it differs. On a published entity, a new item is live at once, while a changed item is saved as a draft until
   the entity is published.
 - **Message Thread:** there's no Create yet. Baack currently loses a new thread's group, so it can't be used.
 
 ## The Baack Trigger
 
-Choose what to watch (tasks, entities, identities, items and so on) and which changes (created, updated, deleted).
+Choose [what to watch](https://www.baack.co/docs/reference/webhooks#subjects) (tasks, entities, identities, items and so on) and which changes (created, updated, deleted).
 Each delivery starts the workflow with:
 
 ```json
@@ -131,17 +141,18 @@ delivery, because Baack ends a subscription whose delivery fails for good.
   subscription with less than 30 days left whenever the workflow is activated or a delivery arrives, and it
   unsubscribes on deactivation. Only clients scoped to `webhook.baack.co` can subscribe: set **Options > Webhook API
   Client URN**, or use a credential whose own client has that scope.
-- **Use an Existing Subscription.** Make the subscription in Baack, point it at the trigger's production URL, and put
+- **Use an Existing Subscription.** Make the [subscription](https://www.baack.co/docs/reference/webhooksubscription) in Baack (see
+  [Getting started with webhooks](https://www.baack.co/docs/guides/webhooks-getting-started)), point it at the trigger's production URL, and put
   its secret in the Baack API credential's **Webhook Subscription Secret**. Renewing it is up to you.
 
-Every delivery's signature is checked: an HMAC-SHA256 of the body, `Last-Modified` and `Idempotency-Key`. A delivery
+Every [delivery's signature](https://www.baack.co/docs/guides/webhooks-getting-started#checking-the-signature) is checked: an HMAC-SHA256 of the body, `Last-Modified` and `Idempotency-Key`. A delivery
 that fails the check is answered 401 and starts nothing. Retries of one delivery share its `idempotencyKey`, so
 deduplicate on it if a step must run only once.
 
 ### Limits
 
-- **CRM changes can't trigger workflows yet.** Baack's webhook subjects don't include leads, deals or invoices. Use a
-  Schedule Trigger with Get Many instead.
+- **CRM changes can't trigger workflows yet.** Baack documents [webhook subjects](https://www.baack.co/docs/reference/webhooks#subjects) for leads, deals and
+  invoices, but this trigger doesn't offer them yet. Use a Schedule Trigger with Get Many instead.
 - **A workflow left active with no deliveries for about 60 days** is only renewed when n8n restarts or the workflow is
   reactivated. Watch **Webhook Subscription** as well to learn when a subscription is cancelled or expires.
 - **The token that may create subscriptions isn't documented yet.** If **Create It Automatically** is refused, use an
