@@ -1,7 +1,7 @@
 {
 	"name": "@baack-software/n8n-nodes-baack",
-	"version": "0.1.0",
-	"description": "n8n nodes for Baack: tasks, projects, CRM (leads, deals, contacts, companies, invoices), content entities, community posts, and a webhook trigger.",
+	"version": "0.1.0-preview.1",
+	"description": "Preview (work in progress): n8n nodes for Baack: tasks, projects, CRM (leads, deals, contacts, companies, invoices), content entities, community posts, and a webhook trigger.",
 	"license": "MIT",
 	"homepage": "https://github.com/Baack-Software/baack-n8n#readme",
 	"keywords": [
@@ -34,6 +34,10 @@
 		"test": "npm run build && node --test \"test/*.test.js\"",
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease"
+	},
+	"publishConfig": {
+		"access": "public",
+		"tag": "latest"
 	},
 	"files": [
 		"dist"

@@ -1,5 +1,11 @@
 # n8n nodes for Baack
 
+> [!WARNING]
+> **Preview: this package is a work in progress.** Operations, parameters and output may change between preview
+> versions without notice, and some features are incomplete (see [Limits](#limits) and
+> [Notes per resource](#notes-per-resource)). Try it against test data before relying on it in production, and send
+> feedback to [GitHub issues](https://github.com/Baack-Software/baack-n8n/issues) or support@baack.co.
+
 [n8n](https://n8n.io) community nodes for [Baack](https://www.baack.co): automate tasks and projects, the CRM (leads,
 deals, contacts, companies and invoices), content entities and community posts, and start workflows when Baack
 records change.
