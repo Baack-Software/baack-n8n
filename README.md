@@ -28,6 +28,10 @@ community nodes may not have runtime dependencies.
 
 ## Install
 
+> [!NOTE]
+> This package isn't on npm yet, so the steps below won't work until the first preview is published. Until then, see
+> [Running the nodes locally](#running-the-nodes-locally).
+
 In n8n: **Settings > Community Nodes > Install**, and enter `@baack-software/n8n-nodes-baack`.
 
 ## Credentials
